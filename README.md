@@ -24,10 +24,14 @@ In the regional PV_Live data, GSPs are given arbitrary integer IDs called `gsp_i
 
 ## How do I get set up?
 
-* Run either:
+* Using `pip`, run either:
     * `pip install pvlive-api`
     * `pip install git+https://github.com/SheffieldSolar/PV_Live-API`
-	    * (you'll need to have Git installed for this to work - see https://git-scm.com/downloads)
+        * (you'll need to have Git installed for this to work - see https://git-scm.com/downloads)
+* Using `uv`, run either:
+    * `uv add pvlive-api` (or `uv pip install pvlive-api`)
+    * `uv add git+https://github.com/SheffieldSolar/PV_Live-API` (or `uv pip install git+https://github.com/SheffieldSolar/PV_Live-API`)
+        * (you'll need to have Git installed for this to work - see https://git-scm.com/downloads)
 
 
 
@@ -182,7 +186,8 @@ Documentation for the PV_Live REST API is available here: [https://api.pvlive.uk
 Sheffield Solar will endeavour to update this library in sync with the [PV_Live API](https://www.solar.sheffield.ac.uk/api/ "PV_Live API webpage") and ensure the latest version of this library always supports the latest version of the PV_Live API, but cannot guarantee this. To make sure you are forewarned of upcoming changes to the API, you should email [solar@sheffield.ac.uk](mailto:solar@sheffield.ac.uk?subject=PV_Live%20API%20email%20updates "Email Sheffield Solar") and request to be added to the PV_Live user mailing list.
 
 To upgrade the code:
-* Run `pip install --upgrade pvlive-api`
+* Using `pip`: `pip install --upgrade pvlive-api`
+* Using `uv`: `uv sync --upgrade-package pvlive-api` (or `uv pip install --upgrade pvlive-api`)
 
 ## Notes on PV_Live GB national update cycle
 
