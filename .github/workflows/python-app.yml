@@ -33,5 +33,5 @@ jobs:
         flake8 . --count --append-config=.github/workflows/.flake8-config.ini --exit-zero --statistics
     - name: Test with unittest and report coverage
       run: |
-        coverage run -m unittest Tests.test_pvlive_api
+        coverage run -m unittest tests.test_pvlive_api
         coverage report -m
