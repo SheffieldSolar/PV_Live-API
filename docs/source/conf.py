@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # PV_Live API documentation build configuration file, created by
 # sphinx-quickstart on Mon Jun 04 16:31:13 2018.

@@ -6,22 +6,21 @@ A Python interface for the PV_Live web API from Sheffield Solar.
 - First Authored: 2018-06-04
 """
 
-import sys
-import os
-import json
-from datetime import datetime, timedelta, date, time
-from time import sleep
-from typing import List, Union, Tuple, Dict, Optional, Literal
-import inspect
 import argparse
+import inspect
+import json
+import os
 import re
+import sys
+from datetime import UTC, date, datetime, time, timedelta
 from io import BytesIO
+from time import sleep
+from typing import Literal
 
+import pandas as pd
 import pytz
 import requests
-from numpy import nan, int64
-import pandas as pd
-from bs4 import BeautifulSoup
+from numpy import int64, nan
 
 
 class PVLiveException(Exception):
@@ -30,7 +29,7 @@ class PVLiveException(Exception):
     def __init__(self, msg):
         try:
             caller_file = inspect.stack()[2][1]
-        except:
+        except IndexError:
             caller_file = os.path.basename(__file__)
         self.msg = f"{msg} (in '{caller_file}')"
 
@@ -63,7 +62,7 @@ class PVLive:
     def __init__(
         self,
         retries: int = 3,
-        proxies: Optional[Dict] = None,
+        proxies: dict | None = None,
         ssl_verify: bool = True,
         domain_url: Literal[
             "api.pvlive.uk",
@@ -118,12 +117,12 @@ class PVLive:
         if self.deployment_datasets is None:
             url = f"{self.domain_url}/capacity/"
             self.deployment_datasets = self._fetch_url(url, parse_json=True)
-            self.deployment_releases = sorted(list(self.deployment_datasets.keys()), reverse=True)
+            self.deployment_releases = sorted(self.deployment_datasets.keys(), reverse=True)
         return self.deployment_datasets, self.deployment_releases
 
     def _validate_deployment_inputs(self, region, include_history, by_system_size, release):
         """Validate input parameters to `deployment()`."""
-        deployment_datasets, releases = self._get_deployment_releases()
+        _deployment_datasets, releases = self._get_deployment_releases()
         if not isinstance(region, str):
             raise TypeError("`region` must be a string.")
         supported_regions = ["gsp", "llsoa"]
@@ -134,9 +133,9 @@ class PVLive:
         if not isinstance(by_system_size, bool):
             raise TypeError("`by_system_size` must be True or False.")
         if by_system_size and region != "gsp":
-            raise ValueError(f"`by_system_size` can only be True if `region`='gsp'")
+            raise ValueError("`by_system_size` can only be True if `region`='gsp'")
         if by_system_size and not include_history:
-            raise ValueError(f"`by_system_size` can only be True if `include_history`=True")
+            raise ValueError("`by_system_size` can only be True if `include_history`=True")
         if not isinstance(release, (str, int)):
             raise TypeError("`release` must be str or int.")
         if isinstance(release, str) and release not in releases:
@@ -152,7 +151,7 @@ class PVLive:
         region: Literal["gsp", "llsoa"] = "gsp",
         include_history: bool = False,
         by_system_size: bool = False,
-        release: Union[str, int] = 0,
+        release: str | int = 0,
     ) -> pd.DataFrame:
         """
         Download deployment data from the `/capacity` endpoint.
@@ -184,9 +183,9 @@ class PVLive:
         history_ = "_and_month" if include_history else ""
         system_size_ = "_and_system_size" if by_system_size else ""
         filename_ending = f"_capacity_by_{region_}{history_}{system_size_}.csv.gz"
-        filename = [f for f in filenames if f.endswith(filename_ending)][0]
+        filename = next(f for f in filenames if f.endswith(filename_ending))
         url = deployment_datasets[release][filename]
-        kwargs = dict(parse_dates=["install_month"]) if include_history else {}
+        kwargs = {"parse_dates": ["install_month"]} if include_history else {}
         response = self._fetch_url(url, parse_json=False)
         mock_file = BytesIO(response.content)
         deployment_data = pd.read_csv(mock_file, compression={"method": "gzip"}, **kwargs)
@@ -203,7 +202,7 @@ class PVLive:
         extra_fields: str = "",
         period: int = 30,
         dataframe: bool = False,
-    ) -> Union[Tuple, pd.DataFrame]:
+    ) -> tuple | pd.DataFrame:
         """
         Get the latest PV_Live generation result from the API.
 
@@ -260,7 +259,7 @@ class PVLive:
         extra_fields: str = "",
         period: int = 30,
         dataframe: bool = False,
-    ) -> Union[Tuple, pd.DataFrame]:
+    ) -> tuple | pd.DataFrame:
         """
         Get the PV_Live generation result for a given time from the API.
 
@@ -317,7 +316,7 @@ class PVLive:
         extra_fields: str = "",
         period: int = 30,
         dataframe: bool = False,
-    ) -> Union[List, pd.DataFrame]:
+    ) -> list | pd.DataFrame:
         """
         Get the PV_Live generation result for a given time interval from the API.
 
@@ -365,7 +364,7 @@ class PVLive:
         extra_fields: str = "",
         period: int = 30,
         dataframe: bool = False,
-    ) -> Union[Tuple, pd.DataFrame]:
+    ) -> tuple | pd.DataFrame:
         """
         Get the peak PV_Live generation result for a given day from the API.
 
@@ -497,7 +496,7 @@ class PVLive:
     @staticmethod
     def _validate_api_response(response, expected_keys):
         """Check that a JSON API response contains the expected keys."""
-        if any(key not in response.keys() for key in expected_keys):
+        if any(key not in response for key in expected_keys):
             raise PVLiveException(
                 "The API's JSON response did not contain the required fields. Expected keys: "
                 f"{expected_keys} , available keys: {response.keys()}"
@@ -533,7 +532,7 @@ class PVLive:
     def _build_url(self, entity_type, entity_id, params):
         """Construct the appropriate URL for a given set of parameters."""
         base_url = f"{self.base_url}/{entity_type}/{entity_id}"
-        url = base_url + "?" + "&".join(["{}={}".format(k, params[k]) for k in params])
+        url = base_url + "?" + "&".join([f"{k}={params[k]}" for k in params])
         return url
 
     def _fetch_url(self, url, parse_json=True):
@@ -549,7 +548,7 @@ class PVLive:
                 )
                 page.raise_for_status()
                 success = True
-            except requests.exceptions.HTTPError as err:
+            except requests.exceptions.HTTPError:
                 if page.status_code == 400:
                     helper = re.search(r"<p>(.*)</p>", page.text).group(1)
                     raise PVLiveException(f"PV_Live API received Bad Request (400)... {helper}")
@@ -589,9 +588,8 @@ class PVLive:
         if entity_type == "pes":
             if entity_id != 0 and entity_id not in self.pes_ids:
                 raise PVLiveException(f"The pes_id {entity_id} was not found.")
-        elif entity_type == "gsp":
-            if entity_id not in self.gsp_ids:
-                raise PVLiveException(f"The gsp_id {entity_id} was not found.")
+        elif entity_type == "gsp" and entity_id not in self.gsp_ids:
+            raise PVLiveException(f"The gsp_id {entity_id} was not found.")
         periods = [30]
         if period not in periods:
             raise ValueError(
@@ -732,19 +730,19 @@ def parse_options():
                 options.start = pytz.utc.localize(
                     datetime.strptime(options.start, "%Y-%m-%d %H:%M:%S")
                 )
-            except:
-                raise Exception(
+            except ValueError as err:
+                raise ValueError(
                     "OptionsError: Failed to parse start datetime, make sure you use "
                     "'yyyy-mm-dd HH:MM:SS' format."
-                )
+                ) from err
         if options.end is not None:
             try:
                 options.end = pytz.utc.localize(datetime.strptime(options.end, "%Y-%m-%d %H:%M:%S"))
-            except:
-                raise Exception(
+            except ValueError as err:
+                raise ValueError(
                     "OptionsError: Failed to parse end datetime, make sure you use "
                     "'yyyy-mm-dd HH:MM:SS' format."
-                )
+                ) from err
         proxies = {} if options.http is not None or options.https is not None else None
         if options.http is not None:
             proxies.update({"http": options.http})
@@ -771,7 +769,7 @@ def main():
         start = (
             datetime(2014, 1, 1, 0, 30, tzinfo=pytz.utc) if options.start is None else options.start
         )
-        end = pytz.utc.localize(datetime.utcnow()) if options.end is None else options.end
+        end = pytz.utc.localize(datetime.now(tz=UTC)) if options.end is None else options.end
         data = pvl.between(
             start,
             end,

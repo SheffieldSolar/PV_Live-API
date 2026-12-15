@@ -5,11 +5,12 @@ Written: 07/11/2020
 """
 
 import unittest
+from datetime import date, datetime, time
 from unittest.mock import MagicMock
-from datetime import datetime, date, time
-import pytz
 
 import pandas.api.types as ptypes
+import pytz
+
 from pvlive_api import PVLive, PVLiveException
 
 
@@ -237,9 +238,8 @@ class PVLiveTestCase(unittest.TestCase):
         data = self.api.deployment(region="gsp", include_history=True)
         self.check_deployment_df_columns(data)
         self.check_df_dtypes(data)
-        with self.subTest(test_type="errors"):
-            with self.assertRaises(ValueError):
-                data = self.api.deployment(region="gsp", by_system_size=True)
+        with self.subTest(test_type="errors"), self.assertRaises(ValueError):
+            data = self.api.deployment(region="gsp", by_system_size=True)
         data = self.api.deployment(region="gsp", include_history=True, by_system_size=True)
         self.check_deployment_df_columns(data)
         self.check_df_dtypes(data)

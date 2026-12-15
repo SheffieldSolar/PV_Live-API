@@ -8,7 +8,8 @@ See https://github.com/SheffieldSolar/PV_Live-API for installation instructions.
 - Updated: 2020-10-20 to return Pandas dataframe object
 """
 
-from datetime import datetime, date
+from datetime import date, datetime
+
 import pytz
 
 from pvlive_api import PVLive
