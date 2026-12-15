@@ -1,0 +1,25 @@
+name: "Run Ruff"
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-format:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Ruff action is standalone and extremely fast
+      - name: Ruff check
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: check .
+      - name: Ruff format
+        uses: astral-sh/ruff-action@v3
+        with:
+          args: format . --check
