@@ -12,6 +12,7 @@ import pytz
 import pandas.api.types as ptypes
 from pvlive_api import PVLive, PVLiveException
 
+
 class PVLiveTestCase(unittest.TestCase):
     """Tests for `pvlive.py`."""
 
@@ -26,7 +27,7 @@ class PVLiveTestCase(unittest.TestCase):
             # domain_url="api0.solar.sheffield.ac.uk",
             # domain_url="api.solar.sheffield.ac.uk",
             domain_url="api.pvlive.uk",
-            gsp_boundaries_version="20260209"
+            gsp_boundaries_version="20260209",
         )
         self.expected_dtypes = {
             "pes_id": ptypes.is_integer_dtype,
@@ -107,8 +108,11 @@ class PVLiveTestCase(unittest.TestCase):
         against the expected columns.
         """
         with self.subTest():
-            assert (("pes_id" in data or "gsp_id" in data) and "datetime_gmt" in data
-                    and "generation_mw" in data)
+            assert (
+                ("pes_id" in data or "gsp_id" in data)
+                and "datetime_gmt" in data
+                and "generation_mw" in data
+            )
 
     def check_deployment_df_columns(self, data):
         """
@@ -116,8 +120,11 @@ class PVLiveTestCase(unittest.TestCase):
         against the expected columns.
         """
         with self.subTest():
-            assert (("llsoa" in data or "GSPs" in data) and "release" in data
-                    and "dc_capacity_mwp" in data)
+            assert (
+                ("llsoa" in data or "GSPs" in data)
+                and "release" in data
+                and "dc_capacity_mwp" in data
+            )
 
     def test_latest(self):
         """Tests the latest function."""
@@ -131,7 +138,7 @@ class PVLiveTestCase(unittest.TestCase):
             entity_type="pes",
             entity_id=0,
             extra_fields="ucl_mw,lcl_mw,installedcapacity_mwp,stats_error",
-            dataframe=True
+            dataframe=True,
         )
         self.check_df_columns(data)
         self.check_df_dtypes(data)
@@ -159,17 +166,12 @@ class PVLiveTestCase(unittest.TestCase):
             extra_fields="ucl_mw,lcl_mw,installedcapacity_mwp,stats_error",
             entity_type="pes",
             entity_id=0,
-            dataframe=True
+            dataframe=True,
         )
         data = self.api.day_peak(d=test_date, entity_type="gsp", entity_id=54)
         self.check_gsp_tuple(data)
         self.check_gsp_tuple_dtypes(data)
-        data = self.api.day_peak(
-            d=test_date,
-            entity_type="gsp",
-            entity_id=54,
-            dataframe=True
-        )
+        data = self.api.day_peak(d=test_date, entity_type="gsp", entity_id=54, dataframe=True)
         self.check_df_columns(data)
         self.check_df_dtypes(data)
 
@@ -181,13 +183,11 @@ class PVLiveTestCase(unittest.TestCase):
     def test_between(self):
         """Test the between function."""
         test_date = date(2024, 12, 17)
-        get_test_time = lambda h, m: datetime.combine(test_date, time(h, m))\
-                                             .replace(tzinfo=pytz.UTC)
+        get_test_time = lambda h, m: datetime.combine(test_date, time(h, m)).replace(
+            tzinfo=pytz.UTC
+        )
         data = self.api.between(
-            start=get_test_time(12, 20),
-            end=get_test_time(14, 0),
-            entity_type="pes",
-            entity_id=0
+            start=get_test_time(12, 20), end=get_test_time(14, 0), entity_type="pes", entity_id=0
         )
         with self.subTest():
             assert isinstance(data, list)
@@ -196,7 +196,7 @@ class PVLiveTestCase(unittest.TestCase):
             end=get_test_time(14, 0),
             entity_type="pes",
             entity_id=0,
-            dataframe=True
+            dataframe=True,
         )
         self.check_df_columns(data)
         self.check_df_dtypes(data)
@@ -215,7 +215,7 @@ class PVLiveTestCase(unittest.TestCase):
             entity_type="pes",
             entity_id=0,
             extra_fields="ucl_mw,lcl_mw,installedcapacity_mwp,stats_error",
-            dataframe=True
+            dataframe=True,
         )
         self.check_df_dtypes(data)
         data = self.api.at_time(dt=test_time, entity_type="gsp", entity_id=26)
@@ -246,6 +246,7 @@ class PVLiveTestCase(unittest.TestCase):
         data = self.api.deployment(region="gsp", release=1)
         self.check_deployment_df_columns(data)
         self.check_df_dtypes(data)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
