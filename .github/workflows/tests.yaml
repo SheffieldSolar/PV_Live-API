@@ -26,7 +26,7 @@ jobs:
       - name: Sync dependencies
         run: uv sync --locked --all-extras --dev
       - name: Run pytest with coverage
-        run: uv run pytest tests -q --cov src/ --cov-report xml
+        run: uv run pytest tests -q --cov pvlive_api/ --cov-report xml
       # https://docs.github.com/en/code-security/how-tos/maintain-quality-code/set-up-code-coverage#full-workflow-example
       - name: Upload coverage report
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
