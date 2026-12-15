@@ -1,0 +1,37 @@
+name: "Run tests"
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+            ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - name: Sync dependencies
+        run: uv sync --locked --all-extras --dev
+      - name: Run pytest with coverage
+        run: uv run pytest tests -q --cov src/ --cov-report xml
+      # https://docs.github.com/en/code-security/how-tos/maintain-quality-code/set-up-code-coverage#full-workflow-example
+      - name: Upload coverage report
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-code-coverage@v1
+        with:
+            file: coverage.xml
+            language: Python
+            label: code-coverage/pytest
