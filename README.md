@@ -49,10 +49,10 @@ You can interact with the PV_Live API by importing the PVLive class and instanti
 from pvlive_api import PVLive
 
 pvl = PVLive(
-    retries=3, # Optionally set the number of retries when intermittent issues are encountered
-    proxies=None, # Optionally pass a dict of proxies to use when making requests
-    ssl_verify=True, # Optionally disable SSL certificate verification (not advised!)
-    domain_url="api.pvlive.uk", # Optionally switch between the prod and FOF APIs
+    retries=3,  # Optionally set the number of retries when intermittent issues are encountered
+    proxies=None,  # Optionally pass a dict of proxies to use when making requests
+    ssl_verify=True,  # Optionally disable SSL certificate verification (not advised!)
+    domain_url="api.pvlive.uk",  # Optionally switch between the prod and FOF APIs
 )
 ```
 
@@ -115,7 +115,7 @@ def download_pvlive_by_gsp(start, end, include_national=True, extra_fields=""):
             entity_type="gsp",
             entity_id=gsp_id,
             dataframe=True,
-            extra_fields=extra_fields
+            extra_fields=extra_fields,
         )
         if data is None:
             data = data_
