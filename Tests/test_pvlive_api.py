@@ -24,8 +24,9 @@ class PVLiveTestCase(unittest.TestCase):
             proxies=None,
             ssl_verify=True,
             # domain_url="api0.solar.sheffield.ac.uk",
-            domain_url="api.solar.sheffield.ac.uk",
-            # domain_url="api.pvlive.uk"
+            # domain_url="api.solar.sheffield.ac.uk",
+            domain_url="api.pvlive.uk",
+            gsp_boundaries_version="20260209"
         )
         self.expected_dtypes = {
             "pes_id": ptypes.is_integer_dtype,
