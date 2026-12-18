@@ -2,7 +2,7 @@
 # PV_Live-API
 A Python implementation of the PV_Live web API. See https://www.solar.sheffield.ac.uk/pvlive/
 
-**Latest Version: 1.5.2**
+**Latest Version: 1.5.3**
 
 ## About this repository
 
