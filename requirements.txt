@@ -1,5 +1,0 @@
-pytz
-requests
-numpy
-pandas
-bs4

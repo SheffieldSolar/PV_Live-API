@@ -2,7 +2,7 @@
 # PV_Live-API
 A Python implementation of the PV_Live web API. See https://www.solar.sheffield.ac.uk/pvlive/
 
-**Latest Version: 1.5.2**
+**Latest Version: 1.5.3**
 
 ## About this repository
 
@@ -24,10 +24,14 @@ In the regional PV_Live data, GSPs are given arbitrary integer IDs called `gsp_i
 
 ## How do I get set up?
 
-* Run either:
+* Using `pip`, run either:
     * `pip install pvlive-api`
     * `pip install git+https://github.com/SheffieldSolar/PV_Live-API`
-	    * (you'll need to have Git installed for this to work - see https://git-scm.com/downloads)
+        * (you'll need to have Git installed for this to work - see https://git-scm.com/downloads)
+* Using `uv`, run either:
+    * `uv add pvlive-api` (or `uv pip install pvlive-api`)
+    * `uv add git+https://github.com/SheffieldSolar/PV_Live-API` (or `uv pip install git+https://github.com/SheffieldSolar/PV_Live-API`)
+        * (you'll need to have Git installed for this to work - see https://git-scm.com/downloads)
 
 
 
@@ -45,10 +49,10 @@ You can interact with the PV_Live API by importing the PVLive class and instanti
 from pvlive_api import PVLive
 
 pvl = PVLive(
-    retries=3, # Optionally set the number of retries when intermittent issues are encountered
-    proxies=None, # Optionally pass a dict of proxies to use when making requests
-    ssl_verify=True, # Optionally disable SSL certificate verification (not advised!)
-    domain_url="api.pvlive.uk", # Optionally switch between the prod and FOF APIs
+    retries=3,  # Optionally set the number of retries when intermittent issues are encountered
+    proxies=None,  # Optionally pass a dict of proxies to use when making requests
+    ssl_verify=True,  # Optionally disable SSL certificate verification (not advised!)
+    domain_url="api.pvlive.uk",  # Optionally switch between the prod and FOF APIs
 )
 ```
 
@@ -111,7 +115,7 @@ def download_pvlive_by_gsp(start, end, include_national=True, extra_fields=""):
             entity_type="gsp",
             entity_id=gsp_id,
             dataframe=True,
-            extra_fields=extra_fields
+            extra_fields=extra_fields,
         )
         if data is None:
             data = data_
@@ -174,7 +178,8 @@ Documentation for the PV_Live REST API is available here: [https://api.pvlive.uk
 Sheffield Solar will endeavour to update this library in sync with the [PV_Live API](https://www.solar.sheffield.ac.uk/api/ "PV_Live API webpage") and ensure the latest version of this library always supports the latest version of the PV_Live API, but cannot guarantee this. To make sure you are forewarned of upcoming changes to the API, you should email [solar@sheffield.ac.uk](mailto:solar@sheffield.ac.uk?subject=PV_Live%20API%20email%20updates "Email Sheffield Solar") and request to be added to the PV_Live user mailing list.
 
 To upgrade the code:
-* Run `pip install --upgrade pvlive-api`
+* Using `pip`: `pip install --upgrade pvlive-api`
+* Using `uv`: `uv sync --upgrade-package pvlive-api` (or `uv pip install --upgrade pvlive-api`)
 
 ## Notes on PV_Live GB national update cycle
 
@@ -195,7 +200,7 @@ Since the PV_Live model produces outturn estimates, they will never strictly spe
 - Outturns are re-computed in near-real-time every 5 minutes after the end of the half-hour for 3 hours, to allow for late arriving sample data
     - If all data ingestion pipelines are running smoothly, this does not result in any retrospective revisions
     - If some near-real-time sample data is late arriving, the outturn estimate will be revised at the next update
-- Outturns are re-computed on day+1 (typically between 10:30 and 10:35 and again between 22:30 and 22:35) to make use of sample data which only becomes available on day+1
+- Outturns are re-computed on day+1 (typically between 10:42 and 11:00 UTC to make use of sample data which only becomes available on day+1
 - Historical outturns may be re-computed periodically whenever our PV deployment dataset is updated retrospectively (usually every 3 - 6 months)
 
 In order to maintain a local copy of the PV_Live GB national outturn estimates that is as in sync with our own latest/best estimates as possible, we recommend the following polling cycle:

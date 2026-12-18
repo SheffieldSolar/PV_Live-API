@@ -4,8 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pvlive_api"
-version = "1.5.2"
-dynamic = ["dependencies"]
+version = "1.5.3"
+dependencies = [
+    "bs4",
+    "numpy",
+    "pandas",
+    "pytz",
+    "requests",
+]
 requires-python = ">=3.11"
 authors = [
   {name="Jamie Taylor", email="jamie.taylor@sheffield.ac.uk"},
@@ -15,7 +21,7 @@ maintainers = [
 ]
 description = "A Python interface for the PV_Live web API from Sheffield Solar."
 readme = "README.md"
-license = {file = "LICENSE"}
+license = {file = "LICENSE.txt"}
 keywords = ["solar", "pv", "pv_live", "api"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -31,7 +37,16 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 
-#[project.optional-dependencies]
+[dependency-groups]
+dev = [
+    "numpydoc",
+    "pytest",
+    "sphinx",
+    "sphinx_rtd_theme",
+    "pre-commit>=4.6.2",
+    "ruff>=0.16.3",
+    "pytest-cov>=7.0.0",
+]
 
 [project.urls]
 Homepage = "https://www.solar.sheffield.ac.uk/pvlive/"
@@ -42,10 +57,13 @@ Repository = "https://github.com/SheffieldSolar/PV_Live-API"
 [project.scripts]
 pv_live = "pvlive_api.pvlive:main"
 
-[tool.setuptools.dynamic]
-dependencies = {file = ["requirements.txt"]}
-optional-dependencies = {dev = {file = ["requirements_dev.txt"]}}
-
 [tool.setuptools.packages.find]
 #include = []
-exclude = ["Tests*", "misc*"]
+exclude = ["tests*", "misc*"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
